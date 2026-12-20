@@ -982,3 +982,34 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+# GOOGLE SEARCH CONSOLE AUTO VERIFICATION
+from pathlib import Path as _GSCPath
+import re as _GSCRe
+
+_gsc_file = _GSCPath("dist/index.html")
+_gsc_tag = '<meta name="google-site-verification" content="bNEd929pKWnv3eiyLRpK56n4W0SSEIggL_geAzB2jk4" />'
+
+if _gsc_file.exists():
+    _gsc_html = _gsc_file.read_text()
+    _gsc_html = _GSCRe.sub(
+        r'<meta\s+name=["\']google-site-verification["\'][^>]*>',
+        '',
+        _gsc_html,
+        flags=_GSCRe.I
+    )
+    if _GSCRe.search(r'</head>', _gsc_html, flags=_GSCRe.I):
+        _gsc_html = _GSCRe.sub(
+            r'</head>',
+            _gsc_tag + '\\n</head>',
+            _gsc_html,
+            count=1,
+            flags=_GSCRe.I
+        )
+    else:
+        _gsc_html = _gsc_tag + '\\n' + _gsc_html
+    _gsc_file.write_text(_gsc_html)
+    print("Google verification tag inserted.")
+else:
+    raise SystemExit("ERROR: dist/index.html not found")
